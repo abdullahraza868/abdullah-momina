@@ -59,8 +59,12 @@ export const wedding = {
       date: '2026-12-19',
       timeLabel: '6:00 PM – 11:00 PM',
       city: 'Madinah, Saudi Arabia',
-      // Venue not yet finalised. Replace null with { name, address, mapUrl } once booked.
-      venue: null,
+      // Confirmed by the family on 28 Nov 2026. Map link is the one they shared.
+      venue: {
+        name: 'Gardenia Rest',
+        address: null,
+        mapUrl: 'https://share.google/vOdCqKEwjIzuMptEE',
+      },
     },
   ] satisfies WeddingEvent[],
 

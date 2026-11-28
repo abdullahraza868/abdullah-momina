@@ -309,7 +309,7 @@ export function Gatefold({ invite, onOpened }: Props) {
             </p>
             <p className="scene-event__time">{receptionEv.timeLabel}</p>
             <p className="scene-event__place">{receptionEv.venue?.name ?? 'Madinah'}</p>
-            <p className="scene-event__day scene-event__region">{receptionEv.venue ? 'Madinah, Saudi Arabia' : 'Saudi Arabia'}</p>
+            <p className="scene-event__day scene-event__region">{receptionEv.venue ? 'Madinah' : 'Saudi Arabia'}</p>
           </div>
         </div>
         <a className="scroll-cue" href="#invitation" tabIndex={isOpen ? 0 : -1} onClick={onScrollCue}>
