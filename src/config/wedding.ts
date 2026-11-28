@@ -62,7 +62,7 @@ export const wedding = {
       // Confirmed by the family on 28 Nov 2026. Map link is the one they shared.
       venue: {
         name: 'Gardenia Rest',
-        address: null,
+        address: 'Az Zahrah district',
         mapUrl: 'https://share.google/vOdCqKEwjIzuMptEE',
       },
     },

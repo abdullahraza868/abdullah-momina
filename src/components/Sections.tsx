@@ -72,7 +72,7 @@ export function PhotoBand() {
 
 const eventPhoto: Record<WeddingEvent['id'], { src: string; srcSet: string; alt: string }> = {
   nikkah: { ...photos.domes, alt: 'The Green Dome and silver dome of Masjid an-Nabawi between two minarets' },
-  reception: { ...photos.lanterns, alt: 'Lantern columns and a lit minaret of Masjid an-Nabawi at dusk' },
+  reception: { ...photos.gardenia, alt: 'Draped canopy and candle-lit tables in the garden at Gardenia Rest, Madinah' },
 }
 
 function EventCard({ event }: { event: WeddingEvent }) {

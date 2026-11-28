@@ -7,6 +7,8 @@ import lanterns900 from '../assets/photos/lanterns-900.webp'
 import silhouette700 from '../assets/photos/silhouette-700.webp'
 import lanternsTall700 from '../assets/photos/lanterns-tall-700.webp'
 import domeTall700 from '../assets/photos/dome-tall-700.webp'
+import gardenia900 from '../assets/photos/gardenia-900.webp'
+import gardenia1200 from '../assets/photos/gardenia-1200.webp'
 
 const one = (src: string, w: number) => ({ src, srcSet: `${src} ${w}w` })
 
@@ -18,4 +20,5 @@ export const photos = {
   silhouette: one(silhouette700, 700),
   lanternsTall: one(lanternsTall700, 700),
   domeTall: one(domeTall700, 700),
+  gardenia: { src: gardenia1200, srcSet: `${gardenia900} 900w, ${gardenia1200} 1200w` },
 } as const

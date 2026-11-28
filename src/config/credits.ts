@@ -19,6 +19,7 @@ export const photoCredits: PhotoCredit[] = [
   { id: 'lanterns', title: 'Lanterns and minaret at dusk', author: 'Earth Photart', license: 'Pexels licence', licenseUrl: 'https://www.pexels.com/license/', source: 'https://www.pexels.com/photo/35385107/' },
   { id: 'silhouette', title: 'Minaret at sunset', author: 'Kamera Yolcusu', license: 'Pexels licence', licenseUrl: 'https://www.pexels.com/license/', source: 'https://www.pexels.com/photo/39599259/' },
   { id: 'sunset', title: 'Masjid an-Nabawi at sunset', author: 'Supplied by the family', license: '', licenseUrl: null, source: null },
+  { id: 'gardenia', title: 'Gardenia Rest garden setup (reception venue)', author: 'Gardenia Rest (owner photo on its Google listing)', license: 'Used for the reception at this venue', licenseUrl: null, source: 'https://share.google/vOdCqKEwjIzuMptEE' },
 ]
 
 /** Background audio (internal record). */
