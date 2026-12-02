@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from '../lib/gsap'
 import { addFrameDraw } from '../lib/scrollFx'
+import { LITE } from '../lib/perf'
 import { wedding } from '../config/wedding'
 import { formatEventDate } from '../lib/dates'
 import { prefersReducedMotion } from '../lib/motion'
@@ -168,14 +169,19 @@ export function Gatefold({ invite, onOpened }: Props) {
         .to(q('.door'), { autoAlpha: 0, duration: 0.35, ease: 'power1.in' }, 1.5)
         .to(q('.seam-light'), { autoAlpha: 0, duration: 0.6 }, 0.9)
         // Camera settles back from the light as the doors part.
-        .fromTo(q('.scene-art'), { scale: 1.14, filter: 'brightness(1.25) saturate(0.8)' }, { scale: 1, filter: 'brightness(1) saturate(1)', duration: 3.4, ease: 'power2.out' }, 0.45)
+        .fromTo(
+          q('.scene-art'),
+          LITE ? { scale: 1.14 } : { scale: 1.14, filter: 'brightness(1.25) saturate(0.8)' },
+          LITE ? { scale: 1, duration: 3.4, ease: 'power2.out' } : { scale: 1, filter: 'brightness(1) saturate(1)', duration: 3.4, ease: 'power2.out' },
+          0.45,
+        )
         .fromTo(q('.scene-fx'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.0, ease: 'power1.out' }, 1.0)
         // The couple step into the frame.
         .fromTo(q('.couple-layer'), { autoAlpha: 0, y: 26, scale: 1.04 }, { autoAlpha: 1, y: 0, scale: 1, duration: 2.0, ease: 'power3.out' }, 1.25)
         .fromTo(
           lines,
-          { autoAlpha: 0, y: 16, filter: 'blur(6px)' },
-          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.0, stagger: 0.14, ease: 'power3.out', clearProps: 'filter' },
+          { autoAlpha: 0, y: 16 },
+          { autoAlpha: 1, y: 0, duration: 1.0, stagger: 0.14, ease: 'power3.out' },
           1.5,
         )
         .fromTo(q('.scene-card'), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 2.3)

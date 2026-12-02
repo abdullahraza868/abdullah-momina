@@ -148,6 +148,12 @@ a {
 .gate-dust {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  opacity: 0.6;
+}
+.gate-dust::before {
+  --dust-loop-neg: -420px;
+  --dust-time: 50s;
   background-image:
     radial-gradient(circle, rgba(246, 228, 170, 0.95) 0 1px, transparent 1.6px),
     radial-gradient(circle, rgba(233, 208, 143, 0.75) 0 0.8px, transparent 1.4px),
@@ -155,13 +161,11 @@ a {
   background-size:
     170px 210px,
     110px 140px,
-    290px 260px;
+    290px 420px;
   background-position:
     0 0,
     60px 90px,
     140px 40px;
-  opacity: 0.6;
-  animation: dust 50s linear infinite;
 }
 .skyline-line {
   position: absolute;
@@ -650,26 +654,23 @@ a {
 .motes {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 62%, transparent 85%);
+  mask-image: linear-gradient(to bottom, transparent 40%, #000 62%, transparent 85%);
+}
+.motes::before {
+  --dust-loop-neg: -180px;
+  --dust-time: 30s;
   background-image:
     radial-gradient(circle, rgba(255, 232, 170, 0.95) 0 1px, transparent 1.6px),
     radial-gradient(circle, rgba(255, 244, 214, 0.75) 0 0.8px, transparent 1.4px);
   background-size:
     140px 180px,
-    90px 130px;
+    90px 90px;
   background-position:
     0 0,
     40px 60px;
-  opacity: 0.6;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 62%, transparent 85%);
-  mask-image: linear-gradient(to bottom, transparent 40%, #000 62%, transparent 85%);
-  animation: motes 30s linear infinite;
-}
-@keyframes motes {
-  to {
-    background-position:
-      0 -180px,
-      40px -70px;
-  }
 }
 
 .couple-layer {
@@ -708,6 +709,14 @@ a {
   -webkit-text-fill-color: transparent;
   color: #c9a35f;
   animation: foil 9s ease-in-out infinite alternate;
+}
+/* Phones: keep the foil static. Animating a text-clipped background
+   repaints the large names every frame. */
+@media (hover: none) {
+  .gold-foil {
+    animation: none;
+    background-position: 40% 0;
+  }
 }
 .band--paper .gold-foil,
 .paper-card .gold-foil,
@@ -905,7 +914,16 @@ a {
   letter-spacing: 0.15em;
   text-transform: uppercase;
   text-decoration: none;
-  animation: cue-glow 2.2s ease-in-out infinite;
+  box-shadow: 0 0 0 4px rgba(12, 18, 38, 0.55), 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.scroll-cue::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgba(232, 196, 110, 0.8);
+  pointer-events: none;
+  animation: cue-glow 2.2s ease-out infinite;
 }
 .scroll-cue:focus-visible {
   outline: 2px solid #f8f1e2;
@@ -936,8 +954,8 @@ a {
   50% { transform: translateY(4px); }
 }
 @keyframes cue-glow {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(12, 18, 38, 0.55), 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(232, 196, 110, 0.55); }
-  50% { box-shadow: 0 0 0 4px rgba(12, 18, 38, 0.55), 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 0 12px rgba(232, 196, 110, 0); }
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.18, 1.6); opacity: 0; }
 }
 .royal-frame--hero .rf-crest--bottom {
   display: none;
@@ -1267,36 +1285,51 @@ a {
   box-shadow: 0 0 10px rgba(246, 228, 170, 0.7);
   pointer-events: none;
 }
+/* Gold dust layers drift by transform only (composited), never by
+   background-position, which would repaint the whole screen every frame. */
 .ambient-dust {
   position: fixed;
   inset: 0;
   z-index: 5;
+  overflow: hidden;
   pointer-events: none;
   opacity: 0;
   transition: opacity 2s ease;
+}
+.ambient-dust::before,
+.gate-dust::before,
+.motes::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: var(--dust-loop-neg);
+  will-change: transform;
+  animation: dust-drift var(--dust-time) linear infinite;
+}
+.ambient-dust::before {
+  --dust-loop-neg: -480px;
+  --dust-time: 60s;
   background-image:
     radial-gradient(circle, rgba(246, 228, 170, 0.9) 0 1px, transparent 1.6px),
     radial-gradient(circle, rgba(233, 208, 143, 0.7) 0 0.7px, transparent 1.3px),
     radial-gradient(circle, rgba(255, 244, 214, 0.6) 0 1.2px, transparent 2px);
   background-size:
-    190px 230px,
+    190px 240px,
     120px 160px,
-    310px 280px;
+    310px 480px;
   background-position:
     0 0,
     60px 90px,
     140px 40px;
-  animation: dust 60s linear infinite;
 }
 body:has(.page.is-opened) .ambient-dust {
   opacity: 0.45;
 }
-@keyframes dust {
+@keyframes dust-drift {
   to {
-    background-position:
-      40px -230px,
-      20px -70px,
-      160px -240px;
+    transform: translate3d(0, calc(var(--dust-loop-neg)), 0);
   }
 }
 
@@ -2110,16 +2143,17 @@ body:has(.page.is-opened) .ambient-dust {
 @media (prefers-reduced-motion: reduce) {
   .gate-hint,
   .scroll-cue,
+  .scroll-cue::before,
   .scroll-cue__chev,
   .gatefold.is-open .scene-img,
   .bird,
   .bird svg,
-  .motes,
+  .motes::before,
   .cp-dupatta-tail,
   .eq i,
-  .ambient-dust,
+  .ambient-dust::before,
   .gate-glow,
-  .gate-dust,
+  .gate-dust::before,
   .card-sheen,
   .pull::before,
   .pull::after,
@@ -2144,4 +2178,28 @@ body:has(.page.is-opened) .ambient-dust {
   font-family: var(--arabic);
   font-style: normal;
   font-size: 1.05em;
+}
+
+/* --------------------------------------------------------------------------
+   Performance: promote the layers that move during the opening, and on lite
+   devices swap the live frosted-glass blur for a solid tint.
+   -------------------------------------------------------------------------- */
+.gatefold.is-opening .scene-art,
+.gatefold.is-opening .couple-layer,
+.gatefold.is-opening .door,
+.gatefold.is-opening .scene-card,
+.gatefold.is-opening .scene-text,
+.gatefold.is-opening .royal-frame {
+  will-change: transform, opacity;
+}
+.fx-lite .scene-card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(14, 24, 44, 0.86), rgba(10, 16, 30, 0.92));
+}
+
+/* Lite: animations drawn inside SVG artwork force the whole illustration to
+   repaint every frame, so they stay still on lite devices. */
+.fx-lite .cp-dupatta-tail {
+  animation: none !important;
 }

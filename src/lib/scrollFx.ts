@@ -1,4 +1,5 @@
 import { gsap, ScrollTrigger, SplitText } from './gsap'
+import { LITE } from './perf'
 
 /**
  * Scroll choreography for everything after the gatefold opens.
@@ -19,7 +20,7 @@ export function setupScrollFx(root: HTMLElement): () => void {
     // The opened card recedes as the story begins.
     const stage = root.querySelector('.stage')
     if (stage) {
-      gsap.to('.gatefold', { scale: 0.9, yPercent: -4, opacity: 0.25, filter: 'blur(2px)', ease: 'none', scrollTrigger: { trigger: stage, start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.to('.gatefold', { scale: 0.9, yPercent: -4, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: stage, start: 'top top', end: 'bottom top', scrub: true } })
     }
 
     // Gold arcade lines draw outward from the centre.
@@ -29,27 +30,30 @@ export function setupScrollFx(root: HTMLElement): () => void {
 
     // Eyebrows: letters gather in from a wide tracking.
     $('.eyebrow').forEach((el) => {
+      if (LITE) return void gsap.from(el, { autoAlpha: 0, y: 10, duration: 1, ease: 'power3.out', scrollTrigger: toggle(el, 'top 90%') })
       gsap.fromTo(el, { letterSpacing: '0.9em', autoAlpha: 0 }, { letterSpacing: '0.32em', autoAlpha: 1, duration: 1.4, ease: 'power3.out', scrollTrigger: toggle(el, 'top 90%') })
     })
 
     // Titles rise letter by letter out of a mask.
     $('.night-title').forEach((el) => {
+      if (LITE) return void gsap.from(el, { yPercent: 40, autoAlpha: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: toggle(el, 'top 88%') })
       const split = SplitText.create(el, { type: 'words,chars', mask: 'words' })
       gsap.from(split.chars, { yPercent: 120, rotate: 6, autoAlpha: 0, duration: 0.9, stagger: 0.022, ease: 'power4.out', scrollTrigger: toggle(el, 'top 88%') })
     })
 
     // Paragraphs bloom in word by word.
     $('.lead, .memory__line, .memory__dua, .photo-band__line, .event__note').forEach((el) => {
+      if (LITE) return void gsap.from(el, { autoAlpha: 0, y: 18, duration: 1, ease: 'power2.out', scrollTrigger: toggle(el, 'top 88%') })
       const split = SplitText.create(el, { type: 'words' })
-      gsap.from(split.words, { autoAlpha: 0, y: 12, filter: 'blur(6px)', duration: 0.8, stagger: 0.035, ease: 'power2.out', scrollTrigger: toggle(el, 'top 88%') })
+      gsap.from(split.words, { autoAlpha: 0, y: 12, duration: 0.8, stagger: 0.035, ease: 'power2.out', scrollTrigger: toggle(el, 'top 88%') })
     })
 
     // Script names are revealed left to right, like ink.
     $('.person__name, .memory__name, .event__title, .monogram, .gallery__caption').forEach((el) => {
       gsap.fromTo(
         el,
-        { clipPath: 'inset(-20% 100% -20% 0%)', filter: 'blur(4px)' },
-        { clipPath: 'inset(-20% 0% -20% 0%)', filter: 'blur(0px)', duration: 1.8, ease: 'power3.inOut', scrollTrigger: toggle(el, 'top 88%') },
+        { clipPath: 'inset(-20% 100% -20% 0%)' },
+        { clipPath: 'inset(-20% 0% -20% 0%)', duration: 1.8, ease: 'power3.inOut', scrollTrigger: toggle(el, 'top 88%') },
       )
     })
 
@@ -96,6 +100,7 @@ export function setupScrollFx(root: HTMLElement): () => void {
 
     // Dividers: the rule draws outward, the star spins in.
     $('.divider').forEach((el) => {
+      if (LITE) return void gsap.from(el, { scaleX: 0.2, autoAlpha: 0, duration: 1.1, ease: 'power2.inOut', scrollTrigger: toggle(el, 'top 92%') })
       const tl = gsap.timeline({ scrollTrigger: toggle(el, 'top 92%') })
       tl.from(el.querySelectorAll('path'), { drawSVG: '50% 50%', duration: 1.2, ease: 'power2.inOut' }).from(el.querySelectorAll('g, circle'), { scale: 0, rotate: 180, transformOrigin: '50% 50%', duration: 0.9, ease: 'back.out(2)', stagger: 0.05 }, 0.3)
     })
@@ -163,6 +168,11 @@ export function setupScrollFx(root: HTMLElement): () => void {
 export function addFrameDraw(tl: gsap.core.Timeline, scope: Element, at: number) {
   const frame = scope.querySelector('.royal-frame')
   if (!frame) return
+  if (LITE) {
+    // One composited fade and a gentle settle instead of animating every path.
+    tl.fromTo(frame, { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: 1.4, ease: 'power3.out' }, at)
+    return
+  }
   tl.fromTo(frame.querySelectorAll('.rf-line'), { clipPath: 'inset(50% 50% 50% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power3.inOut', stagger: 0.12 }, at)
     .fromTo(frame.querySelectorAll('.rf-medallion'), { scale: 0, rotate: -180, transformOrigin: '50% 50%' }, { scale: 1, rotate: 0, duration: 1.1, ease: 'back.out(1.8)', stagger: 0.08 }, at + 0.2)
     .fromTo(frame.querySelectorAll('.rf-draw path'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.6, ease: 'power2.out', stagger: 0.02 }, at + 0.35)

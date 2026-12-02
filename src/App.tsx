@@ -44,7 +44,22 @@ export default function App() {
 
   useEffect(() => {
     if (!opened || !mainRef.current) return
-    return setupScrollFx(mainRef.current)
+    // Build the scroll choreography after the opening animation has settled,
+    // so phones don't do all that work in the middle of it.
+    const root = mainRef.current
+    let cleanup: (() => void) | undefined
+    let idle = 0
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+    const timer = window.setTimeout(() => {
+      const run = () => { cleanup = setupScrollFx(root) }
+      if (ric) idle = ric(run, { timeout: 800 })
+      else run()
+    }, 1300)
+    return () => {
+      window.clearTimeout(timer)
+      if (idle) (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idle)
+      cleanup?.()
+    }
   }, [opened])
 
   return (
